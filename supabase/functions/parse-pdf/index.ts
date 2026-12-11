@@ -35,13 +35,18 @@ Extrai a informação de todos os condóminos e organiza-os POR ORDEM DE FRAÇÃ
 Devolve APENAS um JSON válido com esta estrutura (sem markdown, sem texto extra):
 {
   "presentes": [
-    {"nome": "Nome", "fracao": "R/C Esq", "nif": "123456789", "permilagem": "50,0000", "representado": false}
+    {"nome": "Nome", "fracao": "A", "descricao": "R/C Esq", "nif": "123456789", "permilagem": "50,0000", "representado": false}
   ],
   "ausentes": [
-    {"nome": "Nome", "fracao": "1º Dto", "nif": "987654321", "permilagem": "75,0000"}
+    {"nome": "Nome", "fracao": "D", "descricao": "1º Dto", "nif": "987654321", "permilagem": "75,0000"}
   ],
   "totalPermilagem": "1000,0000"
 }
+
+REGRAS DA FRAÇÃO (MUITO IMPORTANTE):
+- "fracao": APENAS a letra (ou código curto) da fração, tal como aparece na coluna "Fração" (ex: "A", "B", "C", "AB"). NUNCA o andar.
+- "descricao": o andar/lado (ex: "R/C Dto", "1º Esq", "2º Dto Frente").
+- Se o documento não mostrar a letra da fração, deixa "fracao": "" (vazio) — nunca repitas o andar no campo "fracao".
 
 REGRAS DAS PERMILAGENS:
 - Usa SEMPRE 4 casas decimais.

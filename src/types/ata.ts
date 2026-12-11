@@ -9,6 +9,8 @@ export interface PontoOrdemDia {
 export interface Condomino {
   nome: string;
   fracao: string;
+  /** Andar/lado (ex.: "R/C Dto"); a letra fica em `fracao` */
+  descricao?: string;
   nif: string;
   permilagem: string;
   representado?: boolean;

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { groupDebts, parseMoney, GroupedSubitem, DebtWarning } from "./debtGrouping.ts";
+import { splitFracao, resolveFracao, buildLetraLookup, type LetraLookup } from "./fracao.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -104,29 +105,6 @@ function getRotuloPonto(index: number): string {
   return `Ponto ${CARDINAIS[index] || String(index + 1)}:`;
 }
 
-// ─── Helpers: Fraction parsing ──────────────────────────────────────────────
-// Formatos suportados:
-//   "0-C - R/C C"        → code "0-C", desc "R/C C"    (separador " - " com espaços)
-//   "C-41 R/C Dto Tardoz" → code "C",   desc "41 R/C Dto Tardoz" (primeiro "-" sem espaços)
-//   "A"                   → code "A",   desc "A"
-
-function splitFracao(fracao: string): { code: string; desc: string } {
-  if (!fracao) return { code: "", desc: "" };
-  const spaced = fracao.indexOf(" - ");
-  if (spaced !== -1) {
-    return { code: fracao.substring(0, spaced).trim(), desc: fracao.substring(spaced + 3).trim() };
-  }
-  const enDash = fracao.indexOf(" – ");
-  if (enDash !== -1) {
-    return { code: fracao.substring(0, enDash).trim(), desc: fracao.substring(enDash + 3).trim() };
-  }
-  const dash = fracao.indexOf("-");
-  if (dash !== -1) {
-    return { code: fracao.substring(0, dash).trim(), desc: fracao.substring(dash + 1).trim() };
-  }
-  return { code: fracao.trim(), desc: fracao.trim() };
-}
-
 // ─── Helper: time "HH:MM" → "três horas e trinta e três minutos" ────────────
 
 function timeToWords(hhmm: string): string {
@@ -207,8 +185,8 @@ function fmtPercentagem(val: number): string {
 
 // ─── Build attendance/absentee item ─────────────────────────────────────────
 
-function buildCondominoLine(c: any, template: string): string {
-  const { code, desc } = splitFracao(c.fracao);
+function buildCondominoLine(c: any, template: string, lookup?: LetraLookup): string {
+  const { code, desc } = resolveFracao(c, lookup);
   const permilagem = typeof c.permilagem === "number"
     ? fmtPermilagem(c.permilagem)
     : String(c.permilagem || "").replace(".", ",");
@@ -340,18 +318,19 @@ function buildAtaDeterministic(
   const absenteesIntro = getText(fmt, "absentees_intro_text");
   const absenteeTpl = getText(fmt, "absentee_item_template");
 
+  const letraLookup = buildLetraLookup(dividasData);
   if (presencasData) {
     sections.push(attendanceIntro);
     if (presencasData.presentes?.length) {
       const presLines = presencasData.presentes.map((c: any) =>
-        buildCondominoLine(c, attendanceTpl)
+        buildCondominoLine(c, attendanceTpl, letraLookup)
       );
       sections.push(presLines.join("\n"));
     }
     if (presencasData.ausentes?.length) {
       sections.push("\n" + absenteesIntro);
       const ausLines = presencasData.ausentes.map((c: any) =>
-        buildCondominoLine(c, absenteeTpl)
+        buildCondominoLine(c, absenteeTpl, letraLookup)
       );
       sections.push(ausLines.join("\n"));
     }
@@ -444,7 +423,7 @@ function buildAtaDeterministic(
 
   if (presencasData?.presentes?.length) {
     const sigLines = presencasData.presentes.map((c: any) => {
-      const { desc } = splitFracao(c.fracao);
+      const { desc } = resolveFracao(c);
       return sigTpl.replace("[Descrição fração]", desc);
     });
     sections.push(sigLines.join("\n"));

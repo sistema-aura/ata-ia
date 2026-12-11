@@ -472,7 +472,7 @@ const NovaAta = () => {
                           key={i}
                           className="flex items-center gap-3 rounded-md bg-muted/50 px-3 py-1.5 text-sm"
                         >
-                          <span className="font-medium text-foreground">{c.fracao}</span>
+                          <span className="font-medium text-foreground">{c.fracao || "?"}{c.descricao ? ` · ${c.descricao}` : ""}</span>
                           <span className="text-muted-foreground">{c.nome}</span>
                           {c.representado && (
                             <span className="text-xs text-accent">(representado)</span>
@@ -494,7 +494,7 @@ const NovaAta = () => {
                           key={i}
                           className="flex items-center gap-3 rounded-md bg-muted/50 px-3 py-1.5 text-sm opacity-60"
                         >
-                          <span className="font-medium text-foreground">{c.fracao}</span>
+                          <span className="font-medium text-foreground">{c.fracao || "?"}{c.descricao ? ` · ${c.descricao}` : ""}</span>
                           <span className="text-muted-foreground">{c.nome}</span>
                           <span className="ml-auto text-xs text-muted-foreground">{formatPermilagem(c.permilagem)}‰</span>
                         </div>
