@@ -42,6 +42,7 @@ export type Database = {
           resumo_reuniao: string | null
           tipo: string | null
         }
+        ComputedFields: never
         Insert: {
           ata_feita?: boolean
           convocatoria?: string | null
@@ -109,6 +110,7 @@ export type Database = {
           nome_condominio: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           conteudo: string
@@ -153,6 +155,7 @@ export type Database = {
           subscription_status: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_reason?: string | null
           created_at?: string
@@ -221,6 +224,7 @@ export type Database = {
           title_alignment: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           absentee_item_template?: string
           absentees_intro_text?: string
@@ -315,16 +319,17 @@ export type Database = {
           created_at: string
           id: string
           local_reuniao_padrao: string | null
-          pontos_padrao: Json
+          pontos_padrao: NonNullable<Json>
           presidente_mesa_padrao: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
           id?: string
           local_reuniao_padrao?: string | null
-          pontos_padrao?: Json
+          pontos_padrao?: NonNullable<Json>
           presidente_mesa_padrao?: string | null
           updated_at?: string
         }
@@ -333,7 +338,7 @@ export type Database = {
           created_at?: string
           id?: string
           local_reuniao_padrao?: string | null
-          pontos_padrao?: Json
+          pontos_padrao?: NonNullable<Json>
           presidente_mesa_padrao?: string | null
           updated_at?: string
         }
@@ -359,6 +364,7 @@ export type Database = {
           nome: string
           zonas: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           codigo?: string | null
@@ -395,6 +401,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           company_id: string
@@ -437,6 +444,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           company_id?: string | null
@@ -476,6 +484,7 @@ export type Database = {
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -515,6 +524,7 @@ export type Database = {
           sender_id: string | null
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -547,6 +557,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
