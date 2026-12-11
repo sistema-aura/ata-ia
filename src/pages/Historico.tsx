@@ -4,7 +4,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { AppLayout } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FileText, Trash2, Edit3, Loader2, Eye, Search } from "lucide-react";
+import { FileText, Trash2, Edit3, Loader2, Eye, Search, Download } from "lucide-react";
+import { exportAtaToWord, type WordFormattingConfig } from "@/lib/exportWord";
+import type { Json } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -20,6 +22,7 @@ interface Ata {
   conteudo: string;
   created_at: string;
   updated_at: string;
+  form_data?: Json | null;
 }
 
 const Historico = () => {
@@ -30,6 +33,7 @@ const Historico = () => {
   const [editContent, setEditContent] = useState("");
   const [viewingAta, setViewingAta] = useState<Ata | null>(null);
   const [pesquisa, setPesquisa] = useState("");
+  const [exportingId, setExportingId] = useState<string | null>(null);
 
   const filtro = pesquisa.trim().toLowerCase();
   const atasFiltradas = atas.filter((a) =>
@@ -68,6 +72,45 @@ const Historico = () => {
     }
   };
 
+  const exportAta = async (ata: Ata) => {
+    if (exportingId || !company) return;
+    setExportingId(ata.id);
+    try {
+      const { data, error } = await supabase.from("company_formatting")
+        .select("*").eq("company_id", company.id).maybeSingle();
+      if (error) throw error;
+      const alignment = (value: string): WordFormattingConfig["body_alignment"] =>
+        value === "left" || value === "center" || value === "right" || value === "justify"
+          ? value : undefined;
+      const formatting: WordFormattingConfig | undefined = data ? {
+        font_family: data.font_family,
+        font_size: data.font_size,
+        margin_top: data.margin_top,
+        margin_bottom: data.margin_bottom,
+        margin_left: data.margin_left,
+        margin_right: data.margin_right,
+        line_spacing: data.line_spacing,
+        paragraph_spacing_after: data.paragraph_spacing_after ?? data.line_spacing,
+        first_line_indent: data.first_line_indent ?? 0,
+        title_alignment: alignment(data.title_alignment) ?? "center",
+        body_alignment: alignment(data.body_alignment) ?? "justify",
+        header_text: data.header_text || "",
+        footer_text: data.footer_text || "",
+      } : undefined;
+      const formData = ata.form_data;
+      const savedNumber = formData && typeof formData === "object" && !Array.isArray(formData)
+        ? formData.numeroAta : undefined;
+      const numeroAta = typeof savedNumber === "string" || typeof savedNumber === "number"
+        ? String(savedNumber) : undefined;
+      await exportAtaToWord(ata.conteudo, ata.nome_condominio, numeroAta, formatting);
+    } catch (error) {
+      console.error(error);
+      toast.error("Erro ao exportar a ata para Word");
+    } finally {
+      setExportingId(null);
+    }
+  };
+
   return (
     <AppLayout>
       <div className="container max-w-5xl py-8">
@@ -97,7 +140,7 @@ const Historico = () => {
               <p className="text-muted-foreground">Nenhuma ata corresponde à pesquisa.</p>
             )}
             {atasFiltradas.map((ata) => (
-              <div key={ata.id} className="flex items-center justify-between rounded-lg border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-document">
+              <div key={ata.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-document">
                 <div className="min-w-0 flex-1">
                   <h3 className="font-heading font-semibold text-foreground truncate">{ata.nome_condominio}</h3>
                   <p className="text-sm text-muted-foreground">
@@ -105,6 +148,9 @@ const Historico = () => {
                   </p>
                 </div>
                 <div className="flex items-center gap-2 ml-4">
+                  <Button variant="ghost" size="icon" onClick={() => exportAta(ata)} disabled={exportingId !== null} title="Exportar Word" aria-label={`Exportar Word — ${ata.nome_condominio}`}>
+                    {exportingId === ata.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                  </Button>
                   <Button variant="ghost" size="icon" onClick={() => setViewingAta(ata)} title="Ver ata"><Eye className="h-4 w-4" /></Button>
                   <Button variant="ghost" size="icon" onClick={() => { setEditingAta(ata); setEditContent(ata.conteudo); }} title="Editar ata"><Edit3 className="h-4 w-4" /></Button>
                   <AlertDialog>
